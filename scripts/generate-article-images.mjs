@@ -2,10 +2,13 @@
 import OpenAI from 'openai';
 import { createClient } from '@supabase/supabase-js';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { startAutomation } from './automation-logger.mjs';
 
 const bucket = 'article-images';
 const credit = 'Ilustración generada con IA · OpenAI';
+const fallbackPath = 'portada-editorial-vice-hub.png';
+const fallbackCredit = 'Portada editorial · VICE HUB';
 const missingImage = 'image_url.is.null,image_url.eq.';
 const pageSize = 25;
 // Reserva tiempo para acabar la última imagen y guardar el resumen antes
@@ -71,6 +74,7 @@ async function main() {
   let cursor;
   let linked = 0;
   let failures = 0;
+  let fallbacks = 0;
   let paused = false;
 
   try {
@@ -98,9 +102,14 @@ async function main() {
 
         cursor = article.id;
         try {
-          if (await linkImage(db, ai, article)) {
+          const result = await linkImage(db, ai, article);
+          if (result) {
             linked++;
             logger.increment('images_linked');
+            if (result === 'editorial') {
+              fallbacks++;
+              logger.setMetadata({ editorial_fallbacks_linked: fallbacks });
+            }
             logger.setPendingImages(Math.max(0, pending - linked));
             await logger.checkpoint();
           }
@@ -124,7 +133,7 @@ async function main() {
       const remaining = await countPending(db);
       logger.setPendingImages(remaining);
       logger.setMetadata({ pending_count_estimated: false, paused_for_time: paused });
-      console.log(`Portadas vinculadas: ${linked}. Pendientes: ${remaining}.`);
+      console.log(`Portadas vinculadas: ${linked} (${fallbacks} editoriales). Pendientes: ${remaining}.`);
     } catch (error) {
       logger.setMetadata({ pending_count_estimated: true });
       console.warn('No se pudo actualizar el recuento de publicaciones pendientes.');
@@ -361,19 +370,46 @@ Requirements:
 
     await logger.checkpoint();
 
-    const response =
-      await ai.images.generate({
-
+    let response;
+    try {
+      response = await ai.images.generate({
         model,
-
         prompt,
-
         size: '1536x1024',
-
         quality: 'low',
-
         n: 1
       });
+    } catch (error) {
+      const status = Number.isInteger(error.status) ? error.status : null;
+      const code = /^[a-z0-9_]{1,80}$/i.test(error.code ?? '') ? error.code : null;
+      const requestId = /^req_[a-z0-9]{1,80}$/i.test(error.request_id ?? '')
+        ? error.request_id
+        : null;
+      const details = { article_id: article.id, status, code, request_id: requestId };
+      logger.setMetadata({ last_image_api_error: details });
+      console.warn('Error de la API de imágenes:', JSON.stringify(details));
+
+      if (!(error instanceof OpenAI.APIError) || code !== 'moderation_blocked') {
+        throw error;
+      }
+
+      // Usar una portada estática sin volver a enviar la solicitud rechazada.
+      const editorialCover = await readFile(new URL(`../assets/${fallbackPath}`, import.meta.url));
+      const { error: fallbackError } = await db.storage.from(bucket).upload(
+        fallbackPath, editorialCover, {
+          contentType: 'image/png',
+          cacheControl: '31536000',
+          upsert: false
+        }
+      );
+      if (fallbackError && !/already exists|duplicate/i.test(fallbackError.message)) {
+        throw fallbackError;
+      }
+
+      logger.setMetadata({ storage_path: fallbackPath, storage_available: true });
+      const updated = await saveImageLink(db, article, fallbackPath, fallbackCredit, null);
+      return updated ? 'editorial' : null;
+    }
 
     // ======================================
     // REGISTRAR CONSUMO
@@ -482,10 +518,11 @@ Requirements:
     );
   }
 
-  // ========================================
-  // OBTENER URL PÚBLICA
-  // ========================================
+  const updated = await saveImageLink(db, article, path, credit, new Date().toISOString());
+  return updated ? 'generated' : null;
+}
 
+async function saveImageLink(db, article, path, imageCredit, generatedAt) {
   const {
     data: publicUrl
   } = db.storage
@@ -511,10 +548,9 @@ Requirements:
 
       image_url: publicUrl.publicUrl,
 
-      image_credit: credit,
+      image_credit: imageCredit,
 
-      image_generated_at:
-        new Date().toISOString()
+      image_generated_at: generatedAt
 
     })
     .eq('id', article.id)
