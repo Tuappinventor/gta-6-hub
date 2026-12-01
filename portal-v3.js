@@ -1,3 +1,4 @@
+import { articleThumbnail } from './article-cover.js';
 import { articleSourceLabel, publicHeadline } from './article-verification.js';
 
 /* ==========================================
@@ -276,7 +277,8 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
   }
 
   function card(article, featured = false) {
-    const image = validUrl(article.image_url);
+    const coverImage = validUrl(article.image_url);
+    const image = featured ? coverImage : articleThumbnail(coverImage);
     const title = publicHeadline(article, language);
     const source = validUrl(article.source_url);
 
