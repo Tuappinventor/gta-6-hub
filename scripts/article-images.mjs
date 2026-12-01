@@ -8,6 +8,21 @@ const variants = [
   { directory: 'cover', width: 1280, targetBytes: 300_000 }
 ];
 
+export async function allowWebpUploads(storage) {
+  const { data: settings, error } = await storage.getBucket(bucket);
+  if (error) throw error;
+
+  const types = settings.allowed_mime_types;
+  if (!types?.length || types.some(type => ['image/webp', 'image/*', '*/*'].includes(type))) return;
+
+  const { error: updateError } = await storage.updateBucket(bucket, {
+    public: settings.public,
+    fileSizeLimit: settings.file_size_limit,
+    allowedMimeTypes: [...types, 'image/webp']
+  });
+  if (updateError) throw updateError;
+}
+
 export function coverPath(name) {
   return `cover/${name.replace(/\.png$/, '.webp')}`;
 }
