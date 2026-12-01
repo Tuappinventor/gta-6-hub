@@ -1,3 +1,4 @@
+import { articleThumbnail } from './article-cover.js';
 /* Guías publicadas por VICE HUB. */
 (() => {
   'use strict';
@@ -17,7 +18,7 @@
     if (/^https:\/\//i.test(item.image_url || '')) {
       const image = document.createElement('img');
       image.className = 'guide-cover';
-      image.src = item.image_url;
+      image.src = articleThumbnail(item.image_url);
       image.alt = headline;
       image.loading = 'lazy';
       article.classList.add('has-cover');

@@ -5,7 +5,9 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { startAutomation } from './automation-logger.mjs';
 
-const bucket = 'article-images';
+import {
+  bucket, coverPath, downloadOriginal, migrateLegacyCovers, storedImageExists, storeWebpVariants
+} from './article-images.mjs';
 const credit = 'Ilustración generada con IA · OpenAI';
 const fallbackPath = 'portada-editorial-vice-hub.png';
 const fallbackCredit = 'Portada editorial · VICE HUB';
@@ -53,6 +55,15 @@ async function main() {
       }
     }
   );
+
+  try {
+    const migration = await migrateLegacyCovers(db, Date.now() + 2 * 60_000);
+    logger.setMetadata({ legacy_covers_optimized: migration.converted, legacy_cover_failures: migration.failures });
+    console.log(`Portadas existentes optimizadas: ${migration.converted}. Errores: ${migration.failures}.`);
+  } catch (error) {
+    logger.setMetadata({ legacy_cover_migration_error: true });
+    console.warn('No se pudieron revisar las portadas existentes:', error.message);
+  }
 
   // Noticias y guías publicadas comparten la tabla articles.
   const pending = await countPending(db);
@@ -188,42 +199,23 @@ async function linkImage(db, ai, article) {
     .digest('hex')
     .slice(0, 24);
 
-  const path = `${key}.png`;
+  const name = `${key}.png`;
+  const path = coverPath(name);
+  const storage = db.storage.from(bucket);
 
-  // ========================================
-  // COMPROBAR STORAGE
-  // ========================================
+  const alreadyExists = await storedImageExists(storage, path);
 
-  const {
-    data: existingFiles,
-    error: storageError
-  } = await db.storage
-    .from(bucket)
-    .list('', {
-      search: path,
-      limit: 100
-    });
-
-  if (storageError) throw storageError;
-
-  const alreadyExists = Boolean(
-    existingFiles?.some(
-      file => file.name === path
-    )
-  );
-
-  logger.setMetadata({
-    image_reused: alreadyExists,
-    storage_path: path
-  });
+  logger.setMetadata({ image_reused: alreadyExists, storage_path: path });
 
   if (alreadyExists) {
-
-    console.log(
-      'Imagen existente en Storage. Reutilizando.'
-    );
-
+    console.log('Imagen existente en Storage. Reutilizando.');
   } else {
+    if (await storedImageExists(storage, name)) {
+      await storeWebpVariants(storage, name, () => downloadOriginal(storage, name));
+      logger.setMetadata({ image_reused: true, storage_available: true });
+      const updated = await saveImageLink(db, article, path, credit, new Date().toISOString());
+      return updated ? 'generated' : null;
+    }
 
     // ======================================
     // ESTILOS POR CATEGORÍA
@@ -394,20 +386,12 @@ Requirements:
       }
 
       // Usar una portada estática sin volver a enviar la solicitud rechazada.
-      const editorialCover = await readFile(new URL(`../assets/${fallbackPath}`, import.meta.url));
-      const { error: fallbackError } = await db.storage.from(bucket).upload(
-        fallbackPath, editorialCover, {
-          contentType: 'image/png',
-          cacheControl: '31536000',
-          upsert: false
-        }
+      const path = coverPath(fallbackPath);
+      await storeWebpVariants(storage, fallbackPath, () =>
+        readFile(new URL(`../assets/${fallbackPath}`, import.meta.url))
       );
-      if (fallbackError && !/already exists|duplicate/i.test(fallbackError.message)) {
-        throw fallbackError;
-      }
-
-      logger.setMetadata({ storage_path: fallbackPath, storage_available: true });
-      const updated = await saveImageLink(db, article, fallbackPath, fallbackCredit, null);
+      logger.setMetadata({ storage_path: path, storage_available: true });
+      const updated = await saveImageLink(db, article, path, fallbackCredit, null);
       return updated ? 'editorial' : null;
     }
 
@@ -474,42 +458,9 @@ Requirements:
       );
     }
 
-    logger.setMetadata({
-      image_bytes: bytes.length
-    });
-
-    console.log(
-      `Tamaño: ${
-        (bytes.length / 1024).toFixed(1)
-      } KB`
-    );
-
-    // ======================================
-    // SUBIR IMAGEN A SUPABASE
-    // ======================================
-
-    const {
-      error: uploadError
-    } = await db.storage
-      .from(bucket)
-      .upload(path, bytes, {
-        contentType: 'image/png',
-        cacheControl: '31536000',
-        upsert: false
-      });
-
-    if (
-      uploadError &&
-      !/already exists|duplicate/i.test(
-        uploadError.message
-      )
-    ) {
-      throw uploadError;
-    }
-
-    logger.setMetadata({
-      storage_available: true
-    });
+    const coverBytes = await storeWebpVariants(storage, name, () => bytes);
+    logger.setMetadata({ image_bytes: coverBytes, storage_available: true });
+    console.log(`Portada WebP: ${(coverBytes / 1024).toFixed(1)} KB.`);
 
     await logger.checkpoint();
 

@@ -1,3 +1,4 @@
+import { articleThumbnail } from './article-cover.js';
 import { articleSourceLabel, publicHeadline } from './article-verification.js';
 
 /* VICE HUB 3.5 — Noticias, guías y categorías */
@@ -398,7 +399,7 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
 
     $('vhNewsCards').innerHTML = list
       .map((a, i) => {
-        const image = safeUrl(a.image_url);
+        const image = articleThumbnail(safeUrl(a.image_url));
 
         const featured =
           i === 0 &&
