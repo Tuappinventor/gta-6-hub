@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { startAutomation } from './automation-logger.mjs';
 
 import {
-  bucket, coverPath, downloadOriginal, migrateLegacyCovers, storedImageExists, storeWebpVariants
+  allowWebpUploads, bucket, coverPath, downloadOriginal, migrateLegacyCovers, storedImageExists, storeWebpVariants
 } from './article-images.mjs';
 const credit = 'Ilustración generada con IA · OpenAI';
 const fallbackPath = 'portada-editorial-vice-hub.png';
@@ -55,6 +55,8 @@ async function main() {
       }
     }
   );
+
+  await allowWebpUploads(db.storage);
 
   try {
     const migration = await migrateLegacyCovers(db, Date.now() + 2 * 60_000);
