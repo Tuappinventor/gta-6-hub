@@ -145,6 +145,7 @@ async function main() {
   let sourcesUnverified = 0;
   let sourcesChecked = 0;
   let eventsUnverified = 0;
+  let dateReviewDrafts = 0;
   let communityDrafts = 0;
 
   logger.set(
@@ -162,15 +163,25 @@ async function main() {
 
   items.sort((a, b) => b.date.localeCompare(a.date));
 
-  // Check a community post before an automatic publication ends the run.
+  // Give news that can be published priority over social posts.
   const press = items.filter(item => !item.community);
-  const communityFeature = press.find(item => item.communityCandidate);
   const candidates = [
-    ...items.filter(item => item.community),
-    ...(communityFeature ? [communityFeature] : []),
-    ...press.filter(item => item !== communityFeature)
+    ...press.filter(item => item.publisherHost),
+    ...press.filter(item => !item.publisherHost),
+    ...items.filter(item => item.community)
   ];
   const seen = new Set();
+  const publishedHeadlines = [];
+  const headlineTokens = value => new Set(
+    slugify(value).split('-').filter(word => word.length > 3 && !['para', 'como', 'sobre', 'tras', 'desde'].includes(word))
+  );
+  function sameHeadline(left, right) {
+    if (slugify(left) === slugify(right)) return true;
+    const a = headlineTokens(left);
+    const b = headlineTokens(right);
+    const overlap = [...a].filter(word => b.has(word)).length;
+    return overlap >= 4 && overlap / (a.size + b.size - overlap) >= 0.72;
+  }
 
   let published = 0;
   let drafts = 0;
@@ -291,15 +302,21 @@ solo sirven para orientar; no son pruebas.
 Identifica un acontecimiento nuevo de GTA VI en el
 intervalo indicado y su fecha (event_date, YYYY-MM-DD).
 Cita un fragmento literal y continuo del texto original
-(event_evidence) que respalde el acontecimiento y su
-fecha, sea explícita o relativa a la fecha de la fuente
-(por ejemplo, «hoy» o «ayer»). Si no puedes fecharlo,
-si es un recopilatorio, una guía, información reutilizada
-o un artículo reciente sobre un hecho antiguo, devuelve
-decision="skip". Una republicación o una edición posterior
-no modifica la fecha del hecho. Una novedad revelada por
-primera vez por la propia fuente puede llevar la fecha
-de esa revelación si el texto lo dice claramente.
+(event_evidence) que respalde el acontecimiento y su fecha,
+explícita o relativa (por ejemplo, «hoy» o «ayer»).
+Si la propia fuente anuncia o revela por primera vez la
+novedad, usa la fecha de publicación de ese anuncio o
+revelación y cita dónde queda claro que es original.
+La fecha de una republicación o edición no sirve.
+
+Si es un recopilatorio, una guía, información reutilizada
+o un hecho antiguo, devuelve decision="skip". Si un medio
+reconocido documenta un hecho concreto y la fuente da
+señales de que es nuevo, pero no se puede fechar con
+precisión, usa decision="draft", event_date=null,
+verification_level="secondary" y cita el fragmento que
+respalda el hecho. Si no hay señales de novedad, descártalo.
+No apliques esta excepción a redes, rumores o filtraciones.
 
 COMUNIDAD:
 Busca una anécdota concreta y entretenida de GTA VI,
@@ -383,7 +400,7 @@ Devuelve exclusivamente JSON válido:
 
 {
   "decision": "publish|draft|skip",
-  "event_date": "YYYY-MM-DD",
+  "event_date": "YYYY-MM-DD o null si corresponde",
   "event_evidence": "",
   "community_story": false,
   "title": "",
@@ -419,14 +436,13 @@ de verificación.
   for (const item of candidates) {
 
     if (
-      published >= Math.min(1, remaining) ||
       calls >= maxCalls ||
       sourcesChecked >= 24
     ) {
       break;
     }
 
-    if (item.community && communityReviewed) continue;
+    if (item.community ? communityReviewed : published >= remaining) continue;
 
     if (seen.has(item.url)) {
       duplicates++;
@@ -571,10 +587,28 @@ de verificación.
     }
 
     const communityStory = result.community_story === true;
-    if ((item.community && !communityStory) ||
+    const verifiedEventDate = hasRecentEvidence(result, original, now);
+    const evidence = typeof result.event_evidence === 'string'
+      ? result.event_evidence.trim().replace(/\s+/g, ' ') : '';
+    const claimedCategories = [
+      result.category, ...(Array.isArray(result.categories) ? result.categories : [])
+    ];
+    // A current source is not proof of a current event. Save only a review
+    // draft in this narrow case; never auto-publish it.
+    const needsDateReview = !!item.publisherHost &&
+      new URL(sourceUrl).hostname.toLowerCase().replace(/^www\./, '') === item.publisherHost &&
+      !item.community && !communityStory &&
+      result.decision === 'draft' && result.event_date === null &&
+      result.verification_level === 'secondary' &&
+      !claimedCategories.some(value => ['rumores', 'filtraciones', 'guias'].includes(value)) &&
+      evidence.length >= 12 && original.text.replace(/\s+/g, ' ').includes(evidence);
+
+    if (!['publish', 'draft'].includes(result.decision) ||
+        (item.community && !communityStory) ||
         !isRecent(original.date, Date.now()) ||
-        !hasRecentEvidence(result, original, now)) {
+        (!verifiedEventDate && !needsDateReview)) {
       eventsUnverified++;
+      console.log('Descartada: verificación editorial o fecha insuficiente · ' + item.sourceName);
       continue;
     }
 
@@ -670,11 +704,18 @@ de verificación.
 
     const safeToPublish =
       result.decision === 'publish' &&
+      verifiedEventDate &&
       !communityStory &&
       !suspicious &&
       !['rumores', 'filtraciones']
         .includes(category) &&
       verification_level !== 'unverified';
+
+    if (safeToPublish && publishedHeadlines.some(previous => sameHeadline(previous, title))) {
+      duplicates++;
+      console.log('Descartada: titular casi idéntico a otro publicado en esta ejecución');
+      continue;
+    }
 
     const status = safeToPublish
       ? 'published'
@@ -716,7 +757,7 @@ de verificación.
       featured: false,
 
       verification_notes:
-        `AutoNews 3.7 · Hecho: ${result.event_date} · Fuente: ${original.date} · ${
+        `AutoNews 3.7 · Hecho: ${needsDateReview ? 'fecha pendiente de verificar' : result.event_date} · Fuente: ${original.date} · ${
           communityStory ? 'Historia de la comunidad · ' : ''
         }${String(result.reason || 'Revisión pendiente').slice(0, 500)} · Corroboración independiente: no realizada`
     };
@@ -735,6 +776,7 @@ de verificación.
     if (safeToPublish) {
 
       published++;
+      publishedHeadlines.push(title);
 
       logger.increment(
         'articles_published'
@@ -748,6 +790,7 @@ de verificación.
 
       drafts++;
       if (communityStory) communityDrafts++;
+      if (needsDateReview) dateReviewDrafts++;
 
       logger.increment(
         'drafts_created'
@@ -773,6 +816,7 @@ de verificación.
     sources_unverified_or_stale: sourcesUnverified,
     events_unverified_or_stale: eventsUnverified,
     community_drafts: communityDrafts,
+    date_review_drafts: dateReviewDrafts,
     originals_recovered:
       originalsRecovered,
     published_today_after:
