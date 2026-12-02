@@ -6,7 +6,7 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
 (() => {
   'use strict';
 
-  const { language, t, choose, translateInterface, translationButton } = window.ViceLanguage;
+  const { language, t, choose, localizedUrl, translateInterface, translationButton } = window.ViceLanguage;
   const section = document.getElementById('noticias');
   const oldGrid = document.getElementById('newsGrid');
   const search = document.getElementById('newsSearch');
@@ -780,7 +780,11 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
         String(a.id) === open.dataset.open
       );
 
-      if (article) showArticle(article);
+      if (article?.slug && /^[a-z0-9-]+$/.test(article.slug)) {
+        location.assign(localizedUrl('/articulo/' + encodeURIComponent(article.slug)));
+      } else if (article) {
+        showArticle(article);
+      }
 
       return;
     }

@@ -4,7 +4,6 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
 /* ==========================================
    VICE HUB 3.5 — Portal principal
    Portada, categorías y noticias destacadas
-   Compatible con portal-v31.js
 ========================================== */
 
 (() => {
@@ -98,12 +97,6 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
   let selectedCategory = 'all';
   let selectedType = 'all';
   let visibleLimit = 12;
-
-  // Ocultar la portada editorial anterior.
-
-  const old = home.querySelector('#homeEditorial');
-
-  if (old) old.hidden = true;
 
   // Evitar duplicar la portada.
 
