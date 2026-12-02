@@ -7,7 +7,6 @@
 
 <title>VICE HUB | GTA 6 Hub</title>
   <link rel="stylesheet" href="./news-ui.css">
-  <link rel="stylesheet" href="./home-ui.css">
   <link rel="stylesheet" href="./portal-v3.css">
   <link rel="stylesheet" href="./media-v34.css">
   <link rel="stylesheet" href="./map-v4.css">
@@ -699,11 +698,12 @@ function page(id) {
     );
   });
 
-  if (id === 'guias' || location.hash === '#guias') {
-    const url = new URL(location.href);
-    url.hash = id === 'guias' ? 'guias' : '';
-    history.replaceState(history.state, '', url);
-  }
+  const url = new URL(location.href);
+  if (id === 'guias') url.hash = 'guias';
+  else if (url.hash === '#guias') url.hash = '';
+  if (id === 'noticias') url.searchParams.set('seccion', 'noticias');
+  else url.searchParams.delete('seccion');
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
   if (id === 'guias') window.dispatchEvent(new Event('vicehub:guides-open'));
   window.scrollTo(0, 0);
 }
@@ -728,10 +728,8 @@ document.querySelectorAll("[data-go]").forEach(button => {
 
 <!-- Backend real de Supabase -->
 <script type="module" src="./backend.js"></script>
-<script type="module" src="./news-ui.js?v=3"></script>
-<script src="./home-ui.js"></script>
-<script type="module" src="./portal-v3.js?v=3"></script>
-<script src="./portal-v31.js"></script>
+<script type="module" src="./news-ui.js?v=4"></script>
+<script type="module" src="./portal-v3.js?v=4"></script>
   
   <script src="./editorial-v33.js"></script>
 <script src="./automation-access.js?v=1"></script>
@@ -745,7 +743,12 @@ function openGuidesFromHash() {
   if (location.hash === '#guias') page('guias');
 }
 window.addEventListener('hashchange', openGuidesFromHash);
-window.addEventListener('DOMContentLoaded', openGuidesFromHash, { once: true });
+window.addEventListener('DOMContentLoaded', () => {
+  if (location.hash === '#guias') page('guias');
+  else if (location.hash === '' && new URLSearchParams(location.search).get('seccion') === 'noticias') {
+    page('noticias');
+  }
+}, { once: true });
 </script>
 
 </body>
