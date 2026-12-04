@@ -146,6 +146,7 @@ async function main() {
   let sourcesChecked = 0;
   let eventsUnverified = 0;
   let dateReviewDrafts = 0;
+  let publishedWithoutExactDate = 0;
   let communityDrafts = 0;
 
   logger.set(
@@ -299,24 +300,30 @@ Dispones del texto de la fuente original y su fecha
 de publicación. El título y el extracto de búsqueda
 solo sirven para orientar; no son pruebas.
 
-Identifica un acontecimiento nuevo de GTA VI en el
-intervalo indicado y su fecha (event_date, YYYY-MM-DD).
+Identifica un hecho concreto y reciente de GTA VI. Si
+la fuente fecha el hecho de forma explícita o relativa
+(«hoy», «ayer»), indica el día en event_date (YYYY-MM-DD).
 Cita un fragmento literal y continuo del texto original
-(event_evidence) que respalde el acontecimiento y su fecha,
-explícita o relativa (por ejemplo, «hoy» o «ayer»).
+(event_evidence) que respalde el hecho y su fecha.
 Si la propia fuente anuncia o revela por primera vez la
-novedad, usa la fecha de publicación de ese anuncio o
-revelación y cita dónde queda claro que es original.
-La fecha de una republicación o edición no sirve.
+novedad, puedes fechar el anuncio o la revelación.
 
-Si es un recopilatorio, una guía, información reutilizada
-o un hecho antiguo, devuelve decision="skip". Si un medio
-reconocido documenta un hecho concreto y la fuente da
-señales de que es nuevo, pero no se puede fechar con
-precisión, usa decision="draft", event_date=null,
-verification_level="secondary" y cita el fragmento que
-respalda el hecho. Si no hay señales de novedad, descártalo.
-No apliques esta excepción a redes, rumores o filtraciones.
+Si candidate.directPublisher es true y el medio documenta
+un hecho concreto con señales claras de que acaba de
+ocurrir o conocerse, puedes usar decision="publish",
+event_date=null y verification_level="secondary" aunque
+falte el día exacto. Cita el pasaje que respalde el hecho
+y su novedad, por ejemplo una referencia a «esta semana»
+o a un hallazgo que el medio acaba de documentar. Atribuye
+el hecho al medio por su nombre en el texto y evita
+asignarle una fecha concreta. La fecha del artículo por
+sí sola no demuestra que el hecho sea nuevo. Si las
+señales son débiles, usa decision="draft" si el hecho está
+respaldado y explica qué falta comprobar.
+
+Descarta recopilatorios, guías, republicaciones y hechos
+antiguos. La excepción de fecha no se aplica a redes,
+rumores, filtraciones ni historias de la comunidad.
 
 COMUNIDAD:
 Busca una anécdota concreta y entretenida de GTA VI,
@@ -477,6 +484,8 @@ de verificación.
 
     originalsRecovered++;
     const sourceUrl = original.url;
+    const directPublisher = !!item.publisherHost &&
+      new URL(sourceUrl).hostname.toLowerCase().replace(/^www\./, '') === item.publisherHost;
 
     if (sourceUrl !== item.url) {
 
@@ -531,6 +540,8 @@ de verificación.
                 candidate: {
                   title: item.title,
                   communitySource: Boolean(item.community),
+                  directPublisher,
+                  sourceName: item.sourceName,
                   possibleCommunityStory: item.communityCandidate
                 },
                 windowEnd: new Date(now).toISOString(),
@@ -593,12 +604,9 @@ de verificación.
     const claimedCategories = [
       result.category, ...(Array.isArray(result.categories) ? result.categories : [])
     ];
-    // A current source is not proof of a current event. Save only a review
-    // draft in this narrow case; never auto-publish it.
-    const needsDateReview = !!item.publisherHost &&
-      new URL(sourceUrl).hostname.toLowerCase().replace(/^www\./, '') === item.publisherHost &&
+    const hasUndatedPublisherEvidence = directPublisher &&
       !item.community && !communityStory &&
-      result.decision === 'draft' && result.event_date === null &&
+      result.event_date === null &&
       result.verification_level === 'secondary' &&
       !claimedCategories.some(value => ['rumores', 'filtraciones', 'guias'].includes(value)) &&
       evidence.length >= 12 && original.text.replace(/\s+/g, ' ').includes(evidence);
@@ -606,7 +614,7 @@ de verificación.
     if (!['publish', 'draft'].includes(result.decision) ||
         (item.community && !communityStory) ||
         !isRecent(original.date, Date.now()) ||
-        (!verifiedEventDate && !needsDateReview)) {
+        (!verifiedEventDate && !hasUndatedPublisherEvidence)) {
       eventsUnverified++;
       console.log('Descartada: verificación editorial o fecha insuficiente · ' + item.sourceName);
       continue;
@@ -704,7 +712,7 @@ de verificación.
 
     const safeToPublish =
       result.decision === 'publish' &&
-      verifiedEventDate &&
+      (verifiedEventDate || hasUndatedPublisherEvidence) &&
       !communityStory &&
       !suspicious &&
       !['rumores', 'filtraciones']
@@ -757,7 +765,7 @@ de verificación.
       featured: false,
 
       verification_notes:
-        `AutoNews 3.7 · Hecho: ${needsDateReview ? 'fecha pendiente de verificar' : result.event_date} · Fuente: ${original.date} · ${
+        `AutoNews 3.7 · Hecho: ${hasUndatedPublisherEvidence ? 'fecha exacta sin especificar en la fuente' : result.event_date} · Fuente: ${original.date} · ${
           communityStory ? 'Historia de la comunidad · ' : ''
         }${String(result.reason || 'Revisión pendiente').slice(0, 500)} · Corroboración independiente: no realizada`
     };
@@ -776,6 +784,7 @@ de verificación.
     if (safeToPublish) {
 
       published++;
+      if (hasUndatedPublisherEvidence) publishedWithoutExactDate++;
       publishedHeadlines.push(title);
 
       logger.increment(
@@ -790,7 +799,7 @@ de verificación.
 
       drafts++;
       if (communityStory) communityDrafts++;
-      if (needsDateReview) dateReviewDrafts++;
+      if (hasUndatedPublisherEvidence) dateReviewDrafts++;
 
       logger.increment(
         'drafts_created'
@@ -817,6 +826,7 @@ de verificación.
     events_unverified_or_stale: eventsUnverified,
     community_drafts: communityDrafts,
     date_review_drafts: dateReviewDrafts,
+    published_without_exact_date: publishedWithoutExactDate,
     originals_recovered:
       originalsRecovered,
     published_today_after:
