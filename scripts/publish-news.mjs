@@ -188,7 +188,18 @@ async function main() {
   let drafts = 0;
   let calls = 0;
 
-  const maxCalls = 3;
+  const maxCalls = Math.min(9, remaining * 3);
+  const recentRuns = await db.from('automation_runs')
+    .select('metadata')
+    .eq('service', 'autonews')
+    .gte('started_at', new Date(now - 24 * 3600000).toISOString())
+    .order('started_at', { ascending: false })
+    .limit(48);
+  if (recentRuns.error) throw recentRuns.error;
+  const previousReviews = new Set(recentRuns.data.flatMap(run =>
+    Array.isArray(run.metadata?.reviewed_sources) ? run.metadata.reviewed_sources : []
+  ));
+  const reviewedSources = new Set();
   let communityReviewed = false;
 
   // ========================================
@@ -451,7 +462,7 @@ de verificación.
 
     if (item.community ? communityReviewed : published >= remaining) continue;
 
-    if (seen.has(item.url)) {
+    if (seen.has(item.url) || previousReviews.has(hash(item.url))) {
       duplicates++;
       continue;
     }
@@ -507,6 +518,8 @@ de verificación.
       }
     }
 
+    const sourceKey = hash(sourceUrl);
+    if (previousReviews.has(sourceKey) || reviewedSources.has(sourceKey)) continue;
     calls++;
     if (item.community) communityReviewed = true;
 
@@ -583,6 +596,9 @@ de verificación.
       throw error;
     }
 
+    reviewedSources.add(sourceKey);
+    logger.setMetadata({ reviewed_sources: [...reviewedSources] });
+
     if (result.decision === 'skip') {
 
       discarded++;
@@ -611,10 +627,14 @@ de verificación.
       !claimedCategories.some(value => ['rumores', 'filtraciones', 'guias'].includes(value)) &&
       evidence.length >= 12 && original.text.replace(/\s+/g, ' ').includes(evidence);
 
+    const needsDateReview = result.event_date === null && !item.community &&
+      evidence.length >= 12 && original.text.replace(/\s+/g, ' ').includes(evidence) &&
+      !claimedCategories.includes('guias');
+
     if (!['publish', 'draft'].includes(result.decision) ||
         (item.community && !communityStory) ||
         !isRecent(original.date, Date.now()) ||
-        (!verifiedEventDate && !hasUndatedPublisherEvidence)) {
+        (!verifiedEventDate && !hasUndatedPublisherEvidence && !needsDateReview)) {
       eventsUnverified++;
       console.log('Descartada: verificación editorial o fecha insuficiente · ' + item.sourceName);
       continue;
@@ -765,7 +785,7 @@ de verificación.
       featured: false,
 
       verification_notes:
-        `AutoNews 3.7 · Hecho: ${hasUndatedPublisherEvidence ? 'fecha exacta sin especificar en la fuente' : result.event_date} · Fuente: ${original.date} · ${
+        `AutoNews 3.7 · Hecho: ${result.event_date === null ? 'fecha exacta sin especificar en la fuente' : result.event_date} · Fuente: ${original.date} · ${
           communityStory ? 'Historia de la comunidad · ' : ''
         }${String(result.reason || 'Revisión pendiente').slice(0, 500)} · Corroboración independiente: no realizada`
     };
@@ -799,7 +819,7 @@ de verificación.
 
       drafts++;
       if (communityStory) communityDrafts++;
-      if (hasUndatedPublisherEvidence) dateReviewDrafts++;
+      if (!verifiedEventDate) dateReviewDrafts++;
 
       logger.increment(
         'drafts_created'
@@ -827,6 +847,8 @@ de verificación.
     community_drafts: communityDrafts,
     date_review_drafts: dateReviewDrafts,
     published_without_exact_date: publishedWithoutExactDate,
+    ai_review_limit: maxCalls,
+    sources_checked: sourcesChecked,
     originals_recovered:
       originalsRecovered,
     published_today_after:
