@@ -2,6 +2,11 @@
 name: GTA 6 Hub - Noticias automaticas
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/publish-news.mjs'
+      - 'scripts/news-sources.mjs'
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
