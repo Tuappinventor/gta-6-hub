@@ -1,20 +1,23 @@
 {
-  "rewrites": [
+  "routes": [
     {
-      "source": "/",
-      "destination": "/api/home"
+      "src": "^/(?:index\\.html)?$",
+      "dest": "/api/home"
     },
     {
-      "source": "/articulo/:slug",
-      "destination": "/api/article?slug=:slug"
+      "src": "^/articulo/([^/]+)/?$",
+      "dest": "/api/article?slug=$1"
     },
     {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
+      "src": "^/sitemap\\.xml$",
+      "dest": "/api/sitemap"
     },
     {
-      "source": "/coches",
-      "destination": "/coches.html"
+      "src": "^/coches/?$",
+      "dest": "/coches.html"
+    },
+    {
+      "handle": "filesystem"
     }
   ],
   "functions": {
