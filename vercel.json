@@ -1,6 +1,25 @@
 {
   "rewrites": [
-    {"source":"/articulo/:slug","destination":"/api/article?slug=:slug"},
-    {"source":"/sitemap.xml","destination":"/api/sitemap"}
-  ]
+    {
+      "source": "/",
+      "destination": "/api/home"
+    },
+    {
+      "source": "/articulo/:slug",
+      "destination": "/api/article?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/coches",
+      "destination": "/coches.html"
+    }
+  ],
+  "functions": {
+    "api/home.js": {
+      "includeFiles": "index.html"
+    }
+  }
 }

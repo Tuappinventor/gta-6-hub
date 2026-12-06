@@ -272,7 +272,7 @@
   for (const select of inputFilters) select.addEventListener('change', render);
   setCars([]);
   if (window.location.hash === '#vehiculos') {
-    document.querySelector('[data-page="vehiculos"]').click();
+    document.querySelector('[data-page="vehiculos"]')?.click();
   }
   window.VICEHUB_GARAGE = { connect };
 })();

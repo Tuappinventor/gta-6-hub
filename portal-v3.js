@@ -98,18 +98,7 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
   let selectedType = 'all';
   let visibleLimit = 12;
 
-  // Evitar duplicar la portada.
-
-  document.getElementById('v3Portal')?.remove();
-
-  const mount = document.createElement('div');
-
-  mount.id = 'v3Portal';
-
-  home.insertBefore(
-    mount,
-    home.firstChild
-  );
+  const mount = document.getElementById('v3Portal');
 
   // El apartado Noticias ya dispone de
   // sus propios filtros en news-ui.js.
@@ -289,9 +278,12 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
       `
       : 'VI';
 
+    const headline = /^[a-z0-9-]+$/.test(article.slug || '')
+      ? `<a class="headline" href="${esc(localizedUrl(`/articulo/${article.slug}`))}">${esc(title)}</a>`
+      : esc(title);
     const heading = featured
-      ? `<h2>${esc(title)}</h2>`
-      : `<h3>${esc(title)}</h3>`;
+      ? `<h2>${headline}</h2>`
+      : `<h3>${headline}</h3>`;
 
     const categories = getCategories(article);
 
@@ -525,7 +517,7 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
   });
 
   async function loadArticles() {
-    mount.innerHTML = `
+    if (!mount.querySelector('li a')) mount.innerHTML = `
       <p class="v3-empty">
         ${t('Cargando publicaciones…')}
       </p>
@@ -576,6 +568,7 @@ import { articleSourceLabel, publicHeadline } from './article-verification.js';
         error.message
       );
 
+      if (mount.querySelector('li a')) return;
       mount.innerHTML = `
         <p class="v3-empty">
           ${t('No se pudieron cargar las publicaciones.')}

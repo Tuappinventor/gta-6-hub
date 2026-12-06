@@ -5,17 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>VICE HUB | GTA 6 Hub</title>
+<title>GTA 6: noticias, guías y mapa interactivo | VICE HUB</title>
   <link rel="stylesheet" href="./news-ui.css">
   <link rel="stylesheet" href="./portal-v3.css">
   <link rel="stylesheet" href="./media-v34.css">
   <link rel="stylesheet" href="./map-v4.css">
   <link rel="stylesheet" href="./map-zoom.css">
   <link rel="stylesheet" href="./garaje.css">
-<meta name="description" content="Noticias y guías de GTA VI, con fuentes y seguimiento de rumores y anuncios oficiales.">
+<meta name="description" content="Consulta las últimas noticias y guías de GTA 6, explora el mapa interactivo de Leonida y busca vehículos en el garaje de VICE HUB.">
 <link rel="canonical" href="https://vicehubgta6.com/">
-<meta property="og:title" content="VICE HUB | Noticias GTA VI">
-<meta property="og:description" content="Noticias, tráilers, rumores y guías de GTA VI.">
+<meta property="og:title" content="GTA 6: noticias, guías y mapa interactivo | VICE HUB">
+<meta property="og:description" content="Consulta las últimas noticias y guías de GTA 6, explora el mapa interactivo de Leonida y busca vehículos en el garaje de VICE HUB.">
 
 <style>
 :root {
@@ -290,6 +290,7 @@ main {
     width: 100%;
   }
 }
+.section-links a, #v3Portal a.headline, #v3Portal li a {color:inherit}
 </style>
   <link rel="stylesheet" href="./editorial-v33.css">
 
@@ -326,16 +327,13 @@ main {
 <!-- INICIO -->
 <section class="section active" id="inicio">
 
+  <div id="v3Portal"><h1>GTA VI: últimas noticias</h1><!-- published-headlines --></div>
   <div class="hero">
     <div class="tag">
       PLATAFORMA INDEPENDIENTE · GTA VI
     </div>
 
-    <h1>
-      Tu aventura.<br>
-      <span>Tu ciudad.</span><br>
-      Tu comunidad.
-    </h1>
+    <h2>Explora Leonida con VICE HUB</h2>
 
     <p>
       Noticias, guías, vehículos y mapa colaborativo.
@@ -369,6 +367,7 @@ main {
     </div>
   </div>
 
+  <p class="section-links"><a href="/mapa-v8.html">Mapa interactivo de GTA 6</a> · <a href="/coches">Garaje de GTA 6</a></p>
   <h2>Explora Vice Hub</h2>
 
   <div class="grid">
@@ -729,7 +728,7 @@ document.querySelectorAll("[data-go]").forEach(button => {
 <!-- Backend real de Supabase -->
 <script type="module" src="./backend.js"></script>
 <script type="module" src="./news-ui.js?v=4"></script>
-<script type="module" src="./portal-v3.js?v=4"></script>
+<script type="module" src="./portal-v3.js?v=5"></script>
   
   <script src="./editorial-v33.js"></script>
 <script src="./automation-access.js?v=1"></script>

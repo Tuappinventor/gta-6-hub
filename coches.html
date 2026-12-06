@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coches de GTA 6: catálogo de vehículos de Leonida | VICE HUB</title>
+<meta name="description" content="Busca coches de GTA 6 por marca y categoría. Consulta sus fichas, sus inspiraciones reales y las ubicaciones documentadas en Leonida.">
+<link rel="canonical" href="https://vicehubgta6.com/coches"><link rel="stylesheet" href="/garaje.css">
+<style>body{background:#090c16;color:#f7f8ff;font:1rem/1.5 system-ui;margin:auto;max-width:1180px;padding:1rem}a{color:#ffa3cb}nav{display:flex;gap:1rem}select,input,button{font:inherit}</style>
+<script defer src="/web-analytics.js"></script></head><body><nav><a href="/">VICE HUB</a><a href="/mapa-v8.html">Mapa de Leonida</a></nav><main><section class="garage" id="vehiculos" aria-labelledby="garageTitle">
+  <div class="garage-intro">
+    <h1 id="garageTitle">Coches de GTA 6</h1>
+    <p>Descubre en qué coches reales se inspira el garaje de Leonida y cómo conseguirlos en el juego.</p>
+  </div>
+
+  <div class="garage-filters">
+    <label for="vehicleSearch">Buscar coche
+      <input id="vehicleSearch" type="search" placeholder="Ej. Banshee o Dodge Viper">
+    </label>
+    <label for="vehicleFilter">Categoría
+      <select id="vehicleFilter"><option value="">Todas las categorías</option></select>
+    </label>
+    <label for="vehicleMake">Marca
+      <select id="vehicleMake"><option value="">Todas las marcas</option></select>
+    </label>
+  </div>
+  <p class="garage-results" id="vehicleStatus" role="status"></p>
+  <div class="garage-grid" id="vehicleGrid"><article><h2>Albany ’85 Emperor</h2><p>Berlina de Albany.</p></article><article><h2>Benefactor Schafter</h2><p>Berlina de Benefactor.</p></article><article><h2>Declasse Granger</h2><p>Vehículo de Declasse.</p></article></div>
+  <button type="button" class="garage-more" id="vehicleMore" hidden>Mostrar más coches</button>
+  <p class="garage-credit">Datos del mapa adaptados de
+    <a href="https://github.com/fbritoferreira/gta6">Open GTA 6 Map (fbritoferreira)</a>
+    bajo <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+    Cada ficha enlaza a la fuente de su imagen.
+  </p>
+  <noscript>Activa JavaScript para consultar el catálogo.</noscript>
+</section></main>
+<script src="/garaje-datos.js"></script><script src="/garaje-catalogo.js"></script><script src="/garaje-inspiraciones.js"></script><script src="/garaje.js?v=2"></script>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  const config = window.VICEHUB_CONFIG;
+  if (config?.url && config.anonKey && window.supabase) {
+    const db = window.supabase.createClient(config.url, config.anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+    window.VICEHUB_GARAGE.connect(db);
+  }
+</script></body></html>
