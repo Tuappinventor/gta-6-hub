@@ -656,7 +656,7 @@ function popup(p){
   const related = document.createElement('a');
   related.href = guideSlug
    ? '/articulo/' + encodeURIComponent(guideSlug)
-   : './index.html?' + new URLSearchParams({ coche: car.name }) + '#vehiculos';
+   : '/coches?' + new URLSearchParams({ coche: car.name });
   related.href = localizedUrl(related.href);
   related.textContent = t(guideSlug ? 'Leer guía de cajas fuertes' : 'Ver ficha del coche');
   content.append(document.createElement('br'), related);
