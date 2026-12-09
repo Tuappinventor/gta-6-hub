@@ -5,5 +5,6 @@ export const guideMapLinks = {
     { id: 'safe-018', name: 'Illegal Sneaker Trade' },
     { id: 'safe-027', name: 'Casa Guardia' },
     { id: 'safe-036', name: 'Nova Auto Junkyard · garaje' },
+    { id: 'safe-326', name: 'Eager Beaver, Port Gellhorn · sin código' },
   ],
 };
