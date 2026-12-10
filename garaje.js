@@ -66,6 +66,8 @@
     const body = add(article, 'div', '', 'garage-body');
     if (car.category) add(body, 'span', car.category, 'tag');
     add(body, 'h3', car.name);
+    const seoSlug = normalize(car.name).replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (seoSlug) link(body, 'Abrir ficha completa', '/coches/' + seoSlug);
     if (car.inspiration) {
       const line = add(body, 'p', '', 'garage-inspiration');
       add(line, 'strong', 'Inspirado en');
