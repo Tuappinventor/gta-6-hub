@@ -13,6 +13,10 @@
       "dest": "/api/sitemap"
     },
     {
+      "src": "^/coches/([a-z0-9-]+)/?$",
+      "dest": "/api/vehicle?slug=$1"
+    },
+    {
       "src": "^/coches/?$",
       "dest": "/coches.html"
     },
@@ -23,6 +27,12 @@
   "functions": {
     "api/home.js": {
       "includeFiles": "index.html"
+    },
+    "api/vehicle.js": {
+      "includeFiles": "garaje-*.js"
+    },
+    "api/sitemap.js": {
+      "includeFiles": "garaje-*.js"
     }
   }
 }
