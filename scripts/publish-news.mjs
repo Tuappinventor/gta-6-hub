@@ -421,6 +421,8 @@ Devuelve exclusivamente JSON válido:
   "event_date": "YYYY-MM-DD o null si corresponde",
   "event_evidence": "",
   "community_story": false,
+SEO editorial: usa títulos claros y específicos con GTA VI cuando sea natural, evita clickbait y repeticiones; resume la intención de búsqueda sin inventar datos. Distingue rumores de hechos y cita las fuentes originales.
+
   "title": "",
   "summary": "",
   "body": "",

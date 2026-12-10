@@ -393,6 +393,8 @@ Devuelve exclusivamente JSON válido:
 
 {
   "decision": "publish",
+SEO editorial: usa títulos claros y específicos con GTA VI cuando sea natural, evita clickbait y repeticiones; resume la intención de búsqueda sin inventar datos. Distingue rumores de hechos y cita las fuentes originales.
+
   "title": "",
   "summary": "",
   "body": "",
