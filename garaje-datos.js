@@ -7,6 +7,32 @@
 
   window.VICEHUB_GARAGE_CARS = [
     {
+      name: 'Declasse Impaler ’80',
+      make: 'Declasse',
+      category: 'Berlina',
+      description: 'Berlina de líneas rectas disponible en versión lowrider.',
+      acquisition: 'GTA Playbook documenta una unidad en Cicada Avenue, en Hamlet. El mapa muestra otro avistamiento en la entrada de una vivienda. La aparición no está garantizada.',
+      mapId: 'vehicle-spawn-306',
+      mapLabel: 'Ver avistamiento de la comunidad',
+      image_url: 'https://gtaplaybook.com/wp-content/uploads/2026/12/gtap-frame-beeld-declasse-impaler-80-declasse-impaler-80-in-the-wild-d60402b4.webp',
+      imageCredit: 'GTA Playbook · captura de @DanTheDelight',
+      sourceUrl: playbook + 'declasse-impaler-80/',
+      sourceLabel: 'GTA Playbook · Declasse Impaler ’80',
+    },
+    {
+      name: 'Übermacht Sentinel ’85',
+      make: 'Übermacht',
+      category: 'Deportivo',
+      description: 'Descapotable de dos plazas con capota de lona.',
+      acquisition: 'GTA Playbook documenta una unidad en el aparcamiento subterráneo de Central Capri de noche. El mapa muestra otro avistamiento en Schlott Construction. La aparición no está garantizada.',
+      mapId: 'vehicle-spawn-267',
+      mapLabel: 'Ver avistamiento de la comunidad',
+      image_url: 'https://gtaplaybook.com/wp-content/uploads/2026/12/gtap-frame-beeld-ubermacht-sentinel-85-ubermacht-sentinel-85-in-the-wild-16db206e.webp',
+      imageCredit: 'GTA Playbook · captura de @Dragonsubmann',
+      sourceUrl: playbook + 'ubermacht-sentinel-85/',
+      sourceLabel: 'GTA Playbook · Übermacht Sentinel ’85',
+    },
+    {
       name: '’95 Grotti Cheetah',
       make: 'Grotti',
       category: 'Deportivo',

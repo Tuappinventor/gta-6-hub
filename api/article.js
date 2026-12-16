@@ -40,7 +40,17 @@ export default async function handler(req,res) {
    : `<li>${escapeHtml(line)}</li>`;
  }).join('');
  const paragraphs=(bodyLang === 'en' ? a.body_en.split(/\n\s*\n/).filter(Boolean) : blocks)
-  .map(x=>`<p${original(bodyLang)}>${escapeHtml(x)}</p>`).join('')
+  .map(block => {
+   const paragraph = text => `<p${original(bodyLang)}>${escapeHtml(text)}</p>`;
+   if (a.kind !== 'guide') return paragraph(block);
+   return block.split(/(?=^#{2,3}[ \t]+)/m).map(part => {
+    const match = /^(#{2,3})[ \t]+([^\r\n]+)/.exec(part);
+    if (!match) return paragraph(part);
+    const tag = 'h' + match[1].length;
+    const rest = part.slice(match[0].length).trim();
+    return `<${tag}${original(bodyLang)}>${escapeHtml(match[2])}</${tag}>` + (rest ? paragraph(rest) : '');
+   }).join('');
+  }).join('')
   +(references?`<h2>Fuentes consultadas</h2><ul>${references}</ul>`:'');
  const mapPoints = a.kind === 'guide' && Object.hasOwn(guideMapLinks, a.slug)
   ? guideMapLinks[a.slug] : [];
