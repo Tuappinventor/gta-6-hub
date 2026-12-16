@@ -344,7 +344,7 @@ summary{
 const { language, t, choose, translationButton, localizedUrl } = window.ViceLanguage;
 
 const BASE =
- 'https://fbritoferreira.github.io/gta6';
+ 'https://gta6.fbritoferreira.com';
 
 const $ = id =>
  document.getElementById(id);
@@ -1063,7 +1063,7 @@ function renderPanel(type){
  }
 }
 
-const mapModules = import('./leonida-data.js');
+const mapModules = import('./leonida-data.js?v=2');
 let guideMapLinks = {};
 const getJSON = async path => (await mapModules).fetchLeonidaJson(path);
 

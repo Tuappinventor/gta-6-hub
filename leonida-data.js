@@ -1,6 +1,6 @@
 import { alienLaboratory, paranormalEnglish, paranormalLocations } from './leonida-paranormal.js';
 
-export const LEONIDA_BASE = 'https://fbritoferreira.github.io/gta6';
+export const LEONIDA_BASE = 'https://gta6.fbritoferreira.com';
 
 export async function fetchLeonidaJson(path) {
   const response = await fetch(LEONIDA_BASE + path);
