@@ -1,4 +1,31 @@
 export const guideMapLinks = {
+  'descubre-el-fathom-fr36-el-nuevo-coche-mas-rapido-de-gta-vi-e93b62cb120f': [
+    { id: 'race-026', name: "Gellhorn Raceway - Dragway Trial" },
+    { id: 'vehicle-spawn-448', name: "Fathom FR36" },
+    { id: 'vehicle-spawn-474', name: "Fathom FR36" },
+  ],
+  'ubicacion-del-truffade-thrax-el-coche-mas-rapido-de-gta-vi-3250661ec8b2': [
+    { id: 'vehicle-spawn-463', name: "Truffade Thrax" },
+  ],
+  'ubicacion-del-vehiculo-gallivanter-baller-st-d-en-gta-vi-59ecc16ef7c1': [
+    { id: 'vehicle-spawn-292', name: "Gallivanter Baller ST-D" },
+  ],
+  'descubre-el-zoo-de-gta-vi-un-lugar-clave-para-completar-el-juego-al-100-2868047ab51e': [
+    { id: 'landmark-042', name: "Wildland Zoo" },
+    { id: 'drone-race-031', name: "Top Fun Drones - Wildland Zoo" },
+  ],
+  'como-pescar-el-pez-de-caramelo-en-gta-vi-ubicacion-del-senuelo-y-lugares-de-pesca-329019757547': [
+    { id: 'fishing-017', name: "Hotspot - Candy Fish" },
+  ],
+  'gta-vi-como-conseguir-el-senuelo-candy-cane-y-pescar-el-candy-fish-62fb914c488c': [
+    { id: 'hidden-package-258', name: "Candy Cane Fishing Lure" },
+  ],
+  'gta-vi-guia-actividades': [
+    { id: 'drone-race-031', name: "Top Fun Drones - Wildland Zoo" },
+    { id: 'race-026', name: "Gellhorn Raceway - Dragway Trial" },
+    { id: 'fishing-017', name: "Hotspot - Candy Fish" },
+  ],
+
   'gta-vi-guia-leonida': [
     { id: 'landmark-011', name: 'Vice City International Airport' },
     { id: 'landmark-020', name: 'Leonida Keys' },

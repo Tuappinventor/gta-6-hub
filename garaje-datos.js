@@ -7,6 +7,19 @@
 
   window.VICEHUB_GARAGE_CARS = [
     {
+      name: 'Fathom FR36',
+      make: 'Fathom',
+      category: 'Deportivo',
+      description: 'Según VGC, con el kit Hot Rod Build – Elite de Stockyard Speedshop supera al Thrax en velocidad punta a costa de perder manejo.',
+      acquisition: 'Busca en la pista de aceleración de Gellhorn Raceway y detrás de las gradas desde el mediodía. El registro cuesta 3.650 dólares del juego. El mapa muestra otro avistamiento de la comunidad.',
+      mapId: 'vehicle-spawn-448',
+      mapLabel: 'Ver avistamiento del FR36',
+      image_url: 'https://gta6.fbritoferreira.com/screenshots/gta6-vehicle-spawn-448.webp',
+      imageCredit: 'Open GTA 6 Map',
+      sourceUrl: 'https://www.videogameschronicle.com/guide/gta-6-fastest-car-fathom-fr36-vehicle-location/',
+      sourceLabel: 'VGC · Fathom FR36',
+    },
+    {
       name: 'Declasse Impaler ’80',
       make: 'Declasse',
       category: 'Berlina',
