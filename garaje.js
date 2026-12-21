@@ -56,7 +56,7 @@
     if (image) {
       const figure = add(article, 'figure');
       const picture = add(figure, 'img');
-      picture.alt = car.name;
+      picture.alt = car.displayName || car.name;
       picture.loading = 'lazy';
       picture.addEventListener('error', () => figure.remove(), { once: true });
       picture.src = image;
@@ -65,7 +65,7 @@
 
     const body = add(article, 'div', '', 'garage-body');
     if (car.category) add(body, 'span', car.category, 'tag');
-    add(body, 'h3', car.name);
+    add(body, 'h3', car.displayName || car.name);
     const seoSlug = normalize(car.name).replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (seoSlug) link(body, 'Abrir ficha completa', '/coches/' + seoSlug);
     if (car.inspiration) {
@@ -78,7 +78,7 @@
 
     const details = add(body, 'details');
     details.open = Boolean(linkedCar && modelKey(linkedCar) === modelKey(car.name));
-    add(details, 'summary', 'Ver ficha').setAttribute('aria-label', `Ver ficha de ${car.name}`);
+    add(details, 'summary', 'Ver ficha').setAttribute('aria-label', `Ver ficha de ${car.displayName || car.name}`);
     if (car.description) add(details, 'p', car.description);
     if (car.acquisition) add(details, 'p', car.acquisition);
 
@@ -96,7 +96,7 @@
   function render() {
     const words = normalize(search.value).split(/\s+/).filter(Boolean);
     matches = cars.filter(car => {
-      const text = normalize([car.name, car.make, car.category, car.description, car.inspiration?.models].join(' '))
+      const text = normalize([car.displayName, car.name, car.make, car.category, car.description, car.inspiration?.models].join(' '))
         .replace(/['’]/g, '');
       return (!linkedCar || modelKey(car.name) === modelKey(linkedCar))
         && (!category.value || car.category === category.value)

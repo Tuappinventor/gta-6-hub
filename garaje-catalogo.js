@@ -90,10 +90,15 @@ window.VICEHUB_GARAGE_CATALOG = [
   {
     "name": "Sirius",
     "image_url": "https://gtaplaybook.com/wp-content/plugins/gtaplaybook-core/media/w640/official-renders/crops/snt-00480_sirius.jpg?v=1795517047",
-    "sourceUrl": "https://gtaplaybook.com/gta6/vehicles/sirius/",
+    "sourceUrl": "https://gtaplaybook.com/gta6/vehicles/sirius-67-transgressor/",
     "sourceLabel": "GTA Playbook · material oficial",
     "imageCredit": "GTA Playbook",
-    "make": "Sirius"
+    "make": "Sirius",
+    "displayName": "Sirius Transgressor '67",
+    "description": "También conocido como Sirius '67 Transgressor.",
+    "acquisition": "Según Open GTA 6 Map, puede aparecer sobre un remolque en el depósito policial bajo la I-97. La aparición no está garantizada.",
+    "mapId": "vehicle-spawn-527",
+    "mapLabel": "Ver posible ubicación (comunidad)"
   },
   {
     "name": "’67 Vapid Dominator Buggy",
@@ -439,13 +444,14 @@ window.VICEHUB_GARAGE_CATALOG = [
   },
   {
     "name": "Brute Cherry Popper Boxville",
-    "image_url": "https://fbritoferreira.github.io/gta6/screenshots/gta6-standout-vehicle-238.webp",
-    "sourceUrl": "https://fbritoferreira.github.io/gta6/?id=standout-vehicle-238",
+    "image_url": "https://gta6.fbritoferreira.com/screenshots/gta6-standout-vehicle-067.webp",
+    "sourceUrl": "https://gta6.fbritoferreira.com/?id=standout-vehicle-067",
     "sourceLabel": "Open GTA 6 Map · comunidad",
     "imageCredit": "Open GTA 6 Map",
     "make": "Brute",
     "category": "Furgoneta",
-    "mapId": "standout-vehicle-238",
+    "acquisition": "La comunidad lo sitúa junto a The Cherry Popper, en Watson Bay.",
+    "mapId": "standout-vehicle-067",
     "mapLabel": "Ver en el mapa"
   },
   {
