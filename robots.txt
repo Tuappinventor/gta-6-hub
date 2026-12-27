@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Sitemap: https://vicehubgta6.com/sitemap.xml
 Sitemap: https://vicehubgta6.com/news-sitemap.xml
+Sitemap: https://vicehubgta6.com/image-sitemap.xml
