@@ -17,6 +17,10 @@
       "dest": "/api/news-sitemap"
     },
     {
+      "src": "^/image-sitemap\\.xml$",
+      "dest": "/api/image-sitemap"
+    },
+    {
       "src": "^/coches/([a-z0-9-]+)/?$",
       "dest": "/api/vehicle?slug=$1"
     },
