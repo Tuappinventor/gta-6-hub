@@ -1410,6 +1410,19 @@ window.VICEHUB_GARAGE_CATALOG = [
     "mapLabel": "Ver en el mapa"
   },
   {
+    "name": "Vapid Shifter",
+    "image_url": "https://gta6.fbritoferreira.com/screenshots/gta6-vehicle-spawn-660.webp",
+    "sourceUrl": "https://gta6.fbritoferreira.com/?id=vehicle-spawn-660",
+    "sourceLabel": "Open GTA 6 Map · comunidad",
+    "imageCredit": "Open GTA 6 Map",
+    "make": "Vapid",
+    "category": "Furgoneta",
+    "description": "La Shifter es una furgoneta de reparto. Puedes reconocerla por las decoraciones de Milk King, Café Caballo, Uncle Jack’s Liquor o Shrimp & Save.",
+    "acquisition": "Para buscar la versión de Milk King, ve a la cafetería The Horn y mira delante del local. La comunidad la ha visto allí, aunque su aparición no está garantizada.",
+    "mapId": "vehicle-spawn-660",
+    "mapLabel": "Ver la Shifter de Milk King en el mapa"
+  },
+  {
     "name": "Vapid Venomous Marshall",
     "image_url": "https://fbritoferreira.github.io/gta6/screenshots/gta6-standout-vehicle-153.webp",
     "sourceUrl": "https://fbritoferreira.github.io/gta6/?id=standout-vehicle-153",
