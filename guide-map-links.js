@@ -1,4 +1,10 @@
 export const guideMapLinks = {
+  'gta-vi-guia-curiosidades': [
+    { id: 'landmark-007', name: 'Ocean View Hotel' },
+    { id: 'bar-055', name: 'Ocean View Poolside Bar' },
+    { id: 'bar-057', name: 'Ocean View Rooftop Bar' },
+    { id: 'landmark-024', name: 'Catalan Key Lighthouse' },
+  ],
   'descubre-el-fathom-fr36-el-nuevo-coche-mas-rapido-de-gta-vi-e93b62cb120f': [
     { id: 'race-026', name: "Gellhorn Raceway - Dragway Trial" },
     { id: 'vehicle-spawn-448', name: "Fathom FR36" },

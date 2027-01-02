@@ -774,13 +774,14 @@ window.VICEHUB_GARAGE_CATALOG = [
   },
   {
     "name": "Grotti RSX",
-    "image_url": "https://fbritoferreira.github.io/gta6/screenshots/gta6-vehicle-spawn-029.webp",
-    "sourceUrl": "https://fbritoferreira.github.io/gta6/?id=vehicle-spawn-029",
+    "image_url": "https://gta6.fbritoferreira.com/screenshots/gta6-vehicle-spawn-111.webp",
+    "sourceUrl": "https://gta6.fbritoferreira.com/?id=vehicle-spawn-111",
     "sourceLabel": "Open GTA 6 Map · comunidad",
     "imageCredit": "Open GTA 6 Map",
     "make": "Grotti",
     "category": "Deportivo",
-    "mapId": "vehicle-spawn-029",
+    "mapId": "vehicle-spawn-111",
+    "acquisition": "Busca el Grotti Itali RSX morado dentro del garaje señalado por la comunidad. Su aparición puede variar.",
     "mapLabel": "Ver en el mapa"
   },
   {
